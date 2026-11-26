@@ -27,14 +27,15 @@ Versão consolidada do **LeadsProspect** (Supabase self-hosted + Evolution API +
 ```bash
 git clone https://github.com/devdiogofalves/leadprospect-2.2.git
 cd leadprospect-2.2
-DOMAIN=seu.dominio.com.br bash install-v2.sh
+DOMAIN=prospecta.contatte.com.br bash installer/install-v2.sh
 ```
 
 ## Estrutura
 
 ```
-install-v2.sh              # instalador principal
-pos-install.sh             # pós-instalação (admin, workers)
+installer/                 # install-v2.sh, pos-install.sh (instalação automatizada)
+docs/INSTALACAO.md         # guia completo de instalação
+docs/CONSULTA_CNPJ.md      # plataforma CNPJ separada
 supabase/
   docker-compose.yml       # stack completa (+ templates-server + cnpj-api)
   .env.example
@@ -88,3 +89,44 @@ UPDATE public.dispatch_settings
 SET handoff_group_jid = '120363...@g.us'
 WHERE user_id = '<uuid do usuario>';
 ```
+
+
+## Estrutura completa (v2.2)
+
+```
+.
+├── frontend/               # PWA React/Vite + dist pronto
+│   ├── src/                # páginas, componentes, hooks, lib
+│   └── dist/               # build servido em /var/www/leadsbooster
+├── supabase/
+│   ├── docker-compose.yml  # stack Docker (auth, db, realtime, storage, functions…)
+│   ├── .env.example        # variáveis (sem segredos)
+│   ├── schema.sql          # dump schema-only do banco em produção
+│   ├── migrations/         # 001..011 (planos, anexos, handoff, enriquecimento…)
+│   ├── functions/          # 115 edge functions (Deno)
+│   ├── templates/          # e-mails GoTrue pt-BR
+│   └── volumes/            # nginx/envoy/kong/pooler/vector (config, sem dados)
+├── cnpj-platform/          # API + interface de consulta.contatte.com.br
+│   ├── api_lite.py         # FastAPI (CNPJ, busca, pessoa, login/admin)
+│   ├── auth.py             # PBKDF2 + HMAC
+│   ├── static/             # index, login, admin, guia
+│   ├── scripts/            # build_index.py, build_sqlite_duck.py
+│   └── consulta-cnpj.service
+├── installer/              # scripts de instalação/pós-instalação
+├── docs/                   # INSTALACAO.md, CONSULTA_CNPJ.md
+└── scripts/                # utilitários
+```
+
+## Novidades da 2.2 (detalhe)
+
+- Suporte: **realtime**, anexos privados e **excluir conversa** no `/admin`
+- **Alterar senha** no menu Conta, com opção **Manter logado**
+- **Handoff para humano**: detecta pedido de atendente e notifica o grupo WhatsApp
+- **Anti-ban nos disparos**: delays gaussianos, janela comercial, proxy, warm-up, áudio
+- **`enfileirar-enriquecidos`**: leads com WhatsApp confirmado entram na fila de disparo
+- **Login próprio** em `consulta.contatte.com.br` com cadastro de usuários pelo admin
+
+## Segurança
+
+Nenhum segredo, chave ou base de dados está versionada. Use `.env.example` como guia.
+A base CNPJ (~123 GB) é baixada separadamente (ver `docs/CONSULTA_CNPJ.md`).
