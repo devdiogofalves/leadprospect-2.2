@@ -1,0 +1,7 @@
+supabase/.env
+frontend/node_modules/
+cnpj-platform/shards/
+cnpj-platform/data/
+cnpj-platform/receita.zip
+*.log
+__pycache__/
